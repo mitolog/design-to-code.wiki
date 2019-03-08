@@ -5,3 +5,5 @@ you can check sample extracted metadata
 [tree.json](https://github.com/podder-ai/design-to-code/blob/sample-extracted-metadata/tree.json) ... holds hierarchy structure of every views.
 
 
+original skech file is [sample.sketch](https://github.com/podder-ai/design-to-code/blob/sample-extracted-metadata/sample.sketch).
+
