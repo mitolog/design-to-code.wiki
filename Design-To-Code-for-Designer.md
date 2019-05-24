@@ -1,26 +1,48 @@
-## 対象となる方
-
-以下に当てはまるデザイナの方：
-
-- sketch ファイルでアプリのデザインをしている
-- デザインの再現性が低いと考えている
-- 細かな更新箇所をエンジニアに伝えるのが大変と感じている
-
 ## 何ができるか
 
-sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレイアウトコードが自動生成される。
-なので、「アプリがデザイン通りになってない...」ということが少なくなるし、変更箇所がコードとして管理できるので、エンジニアもどこが変更されたか認識しやすくなる。
+各種デザインツール上で命名規則に則るだけで、iOS/Android アプリの見た目に関わる部分のソースコードが生成されるツールです (ただし、現状 sketch と iOS の組み合わせのみ対応、順次拡大予定)。
 
-## サンプルテンプレート
+例えばこういう[sketch ファイル]()をこのようにコードに変換できます。
 
-[URL here]()
+<sketch ファイルのキャプチャと iOS シミュレータの画像か gif here>
 
-## 基本ルール
+## こういうときに便利
 
-- シンボルは、`Symbols`という名前のページで定義する
-- 最上位のシンボル名はなんでもいい
-- アートボード名は、`/` で区切る
-- 各要素の名前は単語ごとに半角スペースで区切る
+- エンジニアとのコミュニケーションロスを極力減らしたい
+- 開発速度を上げたい
+- デモ版として使いたい
+
+## 抽出できる要素一覧
+
+### iOS/Android 共通
+
+View, Button, Image, TextView, TextLabel, TextInput, List, Cell, ScrollView, Switch, Slider, ProgressBar, PageControll, WebView, Map
+
+### iOS 特有
+
+NavigationBarIOS, TabBarIOS, ToolBarIOS, SegmentedControlIOS
+
+## 詳細機能
+
+- Override にも概ね対応
+- List の場合は、sketch で利用されている文言や画像をダミーデータとして利用可能
+- アイコンをスライス、対応コード生成
+  - iOS では asset catalog に namespace 付きで追加
+  - Android では、R.drawable として追加
+- カラーパレットの抽出と、対応コード生成
+  - iOS では asset catalog の color set として追加
+  - android では R.color として追加
+
+##　おおまかな仕組み
+
+## 制約事項
+
+本ツールは、sketch 社の [Elements UI Kit](https://www.sketch.com/elements) をお手本として、それをカスタマイズする形で、各種制約事項を定めていきました。具体的には以下のような制約が存在します：
+
+- シンボルは、`Symbols`という名前のページで定義し、その中で定義すること
+- `Symbols`ページ以外はすべてアートボード
+- アートボード名は、`/` で区切ること
+- 各要素の名前は単語ごとに半角スペースで区切ること
 - 除外したい要素がある場合は、`stc.config.json`の`sketch.extraction.exceptions` に追加する (現状は以下の通り)
   - iPhone X Frame
   - Color
@@ -35,14 +57,18 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
   - Keyboard
 - 動的なレイアウトは、[Resizing 機能](https://sketchapp.com/docs/layer-basics/constraints/)を使うことでアプリにも同様のレイアウトや制約を適用することができる
 
+## サンプルテンプレート
+
+[URL here]()
+
 ## 各要素ごとのルール
 
 ### 基本的な考え方
 
 各デザイン要素は、
 
-1. symbol として要素を作り
-2. artboard 上で利用する
+1. Symbol として要素を作り
+2. Artboard 上で利用する
 
 という使い方を想定しているので、例えば、複数行のテキスト入力欄をつくりたい場合、
 
@@ -62,7 +88,8 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 アートボード上では、このようにアプリ上で適用したいプロパティに合わせて名前を指定しなければいけない。
 この場合は、`TextView`を含めることで、複数行のテキスト入力欄としてアプリ上では認識されることになる。
 
-***
+---
+
 自動変換に対応しているキーワードは以下の通り：
 
 ### ボタン - Button
@@ -77,7 +104,8 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 | 任意      | Background | rectangle   | 背景色                                                          |
 | 任意      | Icon       | symbol      | アイコン(Symbol ページにてスライスされた要素を Override で指定) |
 
-***
+---
+
 ### 複数行テキスト入力 - TextView
 
 - artboard 上では、名前の最後に`TextView`キーワードをつけること (例えば `Description TextView`)
@@ -89,7 +117,12 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 | 任意      | Description | Text        | 文字列、フォント(名前,色,サイズ) |
 | 任意      | Background  | rectangle   | 背景色                           |
 
-***
+[制約事項]
+
+- デフォだとテキスト編集はできないようにしているので、編集したい場合は、適宜 iOS/Android 側でフラグを変える必要がある
+
+---
+
 ### 1 行テキスト入力 - TextInput
 
 - artboard 上では、名前の最後に`TextInput`キーワードをつけること (例えば `Name TextInput`)
@@ -101,7 +134,8 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 | 任意      | Placeholder | Text        | 文字列、フォント(名前,色,サイズ) |
 | 任意      | Background  | rectangle   | 背景色                           |
 
-***
+---
+
 ### 画像 - Image
 
 - 実体はシンボルとして定義すること
@@ -115,7 +149,8 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 
 <img width="240" alt="imagefillsetting" src="https://user-images.githubusercontent.com/38972682/53784815-10e33900-3f49-11e9-9882-b3ebbcff243f.png">
 
-***
+---
+
 ### リストビュー / セル - List / Cell
 
 - artboard 上では、名前の最後に`List`キーワードをつけること (例えば `City List`)
@@ -134,14 +169,15 @@ sketch の命名規則に則るだけで、各アプリ(今は iOS のみ)のレ
 ## FAQ
 
 ### Q. 例えば複数のキーワードを利用した場合はどうなるの？
-最後にマッチしたキーワードが優先されます。例えば、`List Button`の場合は、Buttonとして認識されます。
+
+最後にマッチしたキーワードが優先されます。例えば、`List Button`の場合は、Button として認識されます。
 
 ### Q. 大文字と小文字は区別するの？
+
 しません(の予定)。
 
 ## メモ
 
- - Listは、現状1artboardに1つしか適用できない
- - Listは、単語ごとに半角空白で区切ること
-
-
+- List は、現状 1artboard に 1 つしか適用できない
+- List は、単語ごとに半角空白で区切ること
+- sharedStyle を使っている場合、artboard 上で同 style を上書きしても無効とする (例えば、背景色。sharedStyle ですでに設定されているのに、さらに artboard 上で fills を設定したとしてもそれは無効とする)
